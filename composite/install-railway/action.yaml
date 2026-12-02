@@ -9,7 +9,7 @@ inputs:
       The version of the Railway CLI to install.
     required: false
     # renovate: datasource=github-releases depName=railwayapp/cli
-    default: "5.75.0"
+    default: "5.77.0"
 runs:
   using: "composite"
   steps:
