@@ -44,7 +44,8 @@ env:
   LOG_LEVEL: "${{ inputs.log-level }}"
   RENOVATE_AUTODISCOVER: true
   RENOVATE_AUTODISCOVER_FILTER: "${{ github.repository }}"
-  RENOVATE_DRY_RUN: "${{ inputs.dry-run == true }}"
+  # empty is treated as unset; "false" would log a migration warning.
+  RENOVATE_DRY_RUN: "${{ inputs.dry-run == true && 'full' || '' }}"
   RENOVATE_REPOSITORY_CACHE: ${{ inputs.cache == true && 'enabled' || 'disabled' }}
   RENOVATE_REPOSITORY_CACHE_TYPE: local
   RENOVATE_PRESET_CACHE_PERSISTENCE: ${{ inputs.cache == true && 'true' || 'false' }}
