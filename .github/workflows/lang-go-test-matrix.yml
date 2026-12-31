@@ -38,6 +38,18 @@ on:
           command.
         required: False
         type: string
+      task:
+        description: >
+          Name of a single task to run, instead of go-test or test. Callers that
+          split their tests over several jobs give each its own, and each then
+          has a build cache of its own too.
+        required: false
+        type: string
+      timeout-minutes:
+        description: "Minutes each test job can take before it's stopped."
+        required: false
+        type: number
+        default: 15
       working-directory:
         description: >
           Working directory to run the test in.
@@ -61,7 +73,7 @@ jobs:
           num-patch: ${{ inputs.num-patch }}
   go-test-matrix:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: ${{ inputs.timeout-minutes }}
     permissions:
       contents: read
     needs: [go-versions]
@@ -76,6 +88,7 @@ jobs:
       - uses: lrstanley/.github/composite/install-go@master
         with:
           version: ${{ matrix.go-version }}
+          cache-key: ${{ inputs.task }}
       - uses: lrstanley/.github/composite/install-node@master
         with:
           version: ${{ inputs.node-version || 'lts/*' }}
@@ -92,7 +105,7 @@ jobs:
       - uses: lrstanley/.github/composite/invoke-task@master
         if: ${{ !inputs.run }}
         with:
-          task: go-test,test
+          task: ${{ inputs.task || 'go-test,test' }}
           working-directory: ${{ inputs.working-directory }}
           fallback: |
             GORACE="exitcode=1 halt_on_error=1" go test -v -race -timeout 3m -count 3 -cpu 1,4 ./...

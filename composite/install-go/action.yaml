@@ -7,17 +7,24 @@ inputs:
     description: >
       The version of Go to install.
     required: true
+  cache-key:
+    description: >
+      Extra text for the key of the build cache, for jobs with the same ID that
+      build different things. It can't have commas.
+    required: false
 runs:
   using: "composite"
   steps:
+    # the key has the job's ID, as a cache is never overwritten: if jobs shared a key, the first to finish would save its
+    # cache for all of them, and that's usually the one that built the least.
     - uses: actions/cache@v6
       with:
         path: |
           ~/.cache/go-build
           ~/go/pkg/mod
-        key: ${{ runner.os }}-go-${{ inputs.version }}-${{ hashFiles('**/go.sum') }}
+        key: ${{ runner.os }}-go-${{ inputs.version }}-${{ github.job }}-${{ inputs.cache-key }}-${{ hashFiles('**/go.sum') }}
         restore-keys: |
-          ${{ runner.os }}-go-${{ inputs.version }}-
+          ${{ runner.os }}-go-${{ inputs.version }}-${{ github.job }}-${{ inputs.cache-key }}-
     - name: install-go
       uses: actions/setup-go@v7
       with:
